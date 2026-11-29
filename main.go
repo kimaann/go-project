@@ -422,8 +422,8 @@ var (
 	tplOrder        = parsePage("templates/order.html")
 	tplPayment      = parsePage("templates/payment.html")
 	tplOrderHistory = parsePage("templates/order_history.html")
-	tplAdmin        = parseSimple("admin.html", "templates/admin.html")
-	tplAdminMembers = parseSimple("admin_members.html", "templates/admin_members.html")
+	tplAdmin        = parsePage("templates/admin.html")
+	tplAdminMembers = parsePage("templates/admin_members.html")
 	tplPointReport  = parsePage("templates/poin_report.html")
 	tplMembership   = parsePage("templates/membership.html")
 	tplMembersList  = parsePage("templates/members.html")
@@ -1203,6 +1203,11 @@ func checkoutHandler(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/order", http.StatusFound)
 		return
 	}
+	if b := strings.TrimSpace(r.FormValue("branch")); b != "" {
+		mu.Lock()
+		sess.Branch = b
+		mu.Unlock()
+	}
 	if sess.Branch == "" {
 		addFlash(w, "Pilih cabang terlebih dahulu! 📍")
 		http.Redirect(w, r, "/order", http.StatusFound)
@@ -1263,6 +1268,11 @@ func paymentHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method == http.MethodPost {
 		payMethod := strings.TrimSpace(r.FormValue("pay_method"))
+		if payMethod == "" {
+			addFlash(w, "Pilih metode pembayaran terlebih dahulu!")
+			http.Redirect(w, r, "/payment/"+orderID, http.StatusSeeOther)
+			return
+		}
 		now := time.Now()
 		var pointsUserID string
 		var pointsToAdd int
@@ -1293,7 +1303,7 @@ func paymentHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	tplPayment.ExecuteTemplate(w, "layout", PaymentPage{
-		PageData: PageData{Title: "Pembayaran", ActiveNav: "order", Session: sess},
+		PageData: PageData{Title: "Pembayaran", ActiveNav: "order", Session: sess, Flash: getFlash(w, r)},
 		Order:    found,
 	})
 }
@@ -1363,8 +1373,8 @@ func adminHandler(w http.ResponseWriter, r *http.Request) {
 			})
 		}
 	}
-	tplAdmin.ExecuteTemplate(w, "admin.html", AdminPage{
-		PageData:     PageData{Title: "Dashboard Admin", Session: sess},
+	tplAdmin.ExecuteTemplate(w, "layout", AdminPage{
+		PageData:     PageData{Title: "Dashboard Admin", ActiveNav: "admin", Session: sess},
 		Orders:       allOrders,
 		PromoUsage:   promoStats,
 		TotalRev:     totalRev,
@@ -1414,7 +1424,7 @@ func adminMembersHandler(w http.ResponseWriter, r *http.Request) {
 		Users: memberUsers,
 	}
 
-	err = tplAdminMembers.ExecuteTemplate(w, "admin_members.html", data)
+	err = tplAdminMembers.ExecuteTemplate(w, "layout", data)
 	if err != nil {
 		log.Printf("Gagal membuka halaman data member: %v", err)
 		http.Error(w, "Gagal membuka halaman data member", http.StatusInternalServerError)

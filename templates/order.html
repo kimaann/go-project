@@ -47,7 +47,7 @@
     <div style="margin-bottom:24px;">
       <h2 class="panel-title">📍 Pilih Cabang</h2>
       <form method="POST" action="/order/branch" style="display:flex;gap:10px;align-items:center;">
-        <select name="branch" class="branch-select" required>
+        <select name="branch" id="branchSelect" class="branch-select" onchange="this.form.submit()" required>
           <option value="" disabled {{if eq .Branch ""}}selected{{end}}>-- Pilih Cabang --</option>
           {{range .Branches}}
           <option value="{{.Name}}" {{if eq $.Branch .Name}}selected{{end}}>{{.Name}} — {{.City}}</option>
@@ -126,7 +126,8 @@
     <div style="font-size:11px;color:var(--text-muted);">Contoh: COLDBREW2, NEWMENU30</div>
     {{end}}
 
-    <form method="POST" action="/checkout">
+    <form method="POST" action="/checkout" onsubmit="const sel = document.getElementById('branchSelect'); if (sel && sel.value) { document.getElementById('checkoutBranchInput').value = sel.value; }">
+      <input type="hidden" name="branch" id="checkoutBranchInput" value="{{.Branch}}">
       <button type="submit" class="checkout-btn" {{if not .CartItems}}disabled{{end}}>
         Lanjut Bayar →
       </button>

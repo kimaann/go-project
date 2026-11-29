@@ -1,4 +1,4 @@
-﻿{{define "content"}}
+{{define "content"}}
 <style>
 .pay-wrap{max-width:640px;margin:0 auto;}
 .pay-card{background:var(--white);border-radius:16px;box-shadow:0 4px 24px rgba(44,26,14,0.12);overflow:hidden;margin-bottom:24px;}
@@ -16,9 +16,9 @@
 .total-row.discount{color:#2e7d32;font-weight:600;}
 .promo-tag{display:inline-flex;align-items:center;gap:6px;background:#e8f5e9;color:#2e7d32;border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700;margin-top:8px;}
 .pay-methods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0;}
-.pay-method{border:2px solid #e0d0c0;border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:all .2s;}
+.pay-method{position:relative;border:2px solid #e0d0c0;border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:all .2s;}
 .pay-method:has(input:checked){border-color:var(--caramel);background:#fff9f2;}
-.pay-method input{display:none;}
+.pay-method input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;}
 .pay-method-icon{font-size:26px;display:block;margin-bottom:6px;}
 .pay-method-name{font-size:12px;font-weight:700;color:var(--dark-roast);}
 .pay-method-sub{font-size:11px;color:var(--text-muted);margin-top:2px;}
@@ -31,6 +31,11 @@
 </style>
 
 <div class="pay-wrap">
+  {{if .Flash}}
+  <div style="background:#ffebee;color:#c62828;border-left:4px solid #c62828;padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:13px;font-weight:600;">
+    ⚠️ {{.Flash}}
+  </div>
+  {{end}}
   <div class="pay-card">
     <div class="pay-header">
       <h2>💳 Konfirmasi Pembayaran</h2>
@@ -71,10 +76,10 @@
       </div>
 
       <h4 style="font-size:13px;font-weight:700;color:var(--dark-roast);margin-bottom:12px;">Metode Pembayaran</h4>
-      <form method="POST">
+      <form method="POST" action="/payment/{{.Order.ID}}">
         <div class="pay-methods">
           <label class="pay-method">
-            <input type="radio" name="pay_method" value="QRIS" required>
+            <input type="radio" name="pay_method" value="QRIS" checked required>
             <span class="pay-method-icon">📱</span>
             <div class="pay-method-name">QRIS</div>
             <div class="pay-method-sub">Scan & Pay</div>
